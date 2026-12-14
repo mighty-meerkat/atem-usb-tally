@@ -136,10 +136,7 @@ atem.on('disconnected', () => {
     atemConnected = false
     log("ATEM disconnected")
     broadcast()
-
-    setTimeout(() => {
-        connectAtem()
-    }, 3000)
+    // atem-connection reconnects on its own; no manual reconnect here
 })
 
 atem.on('stateChanged', (state) => {
@@ -299,14 +296,17 @@ function saveIP() {
 // WEB API
 // =====================================================
 app.post('/set-ip', (req, res) => {
-    config.atemIP = req.body.ip
+    const newIP = String(req.body.ip || "").trim()
+    if (!newIP) return res.sendStatus(400)
+
+    if (newIP === config.atemIP) {
+        log("Switcher IP unchanged")
+        return res.sendStatus(200)
+    }
+
+    config.atemIP = newIP
     saveConfig()
-
-    try { atem.disconnect() } catch {}
-
-    setTimeout(() => {
-        connectAtem()
-    }, 1000)
+    connectAtem()   // connect() restarts the session on the new IP
 
     res.sendStatus(200)
 })

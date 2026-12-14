@@ -1,6 +1,6 @@
 # ATEM USB Tally
 
-Version 1.0.0 — initial packaging of a working Raspberry Pi prototype. Direct ATEM M/E 1 program and preview control of two eight-channel USB HID relay boards (VID 16c0, PID 05df). No TallyArbiter required.
+Version 1.0.1 — fixes an ATEM reconnect loop and adds the MIT license. See [CHANGELOG.md](CHANGELOG.md). Direct ATEM M/E 1 program and preview control of two eight-channel USB HID relay boards (VID 16c0, PID 05df). No TallyArbiter required.
 
 ## Requirements
 - Raspberry Pi running Linux with systemd, Ethernet, Node.js 18 or newer and npm. Original prototype used Node 18.20.8; use a supported Node release for new deployments and test compatibility.
@@ -30,9 +30,9 @@ Use COM and NO for compatible dry-contact tally inputs; leave NC unused. Verify 
 `sudo systemctl status tally`, `sudo systemctl restart tally`, `journalctl -u tally -f`.
 
 ## Limitations and testing
-- Original core relay writes and ATEM event handling are preserved. Packaging changes: portable configuration path, example IP, and configuration loading after WebSocket initialization.
+- Original core relay writes and ATEM event handling are preserved. Packaging changes: portable configuration path, example IP, and configuration loading after WebSocket initialization (an earlier load order crashed at startup whenever config.json existed). v1.0.1 removes a manual reconnect that conflicted with atem-connection's built-in reconnection.
 - Only M/E 1 selected program/preview sources are monitored; not full composited tally.
 - Web interface has no authentication or TLS. Do not expose it to the internet or untrusted networks.
-- USB hotplug recovery, initial tally synchronization, reconnect behavior, and power-loss recovery need hardware validation. Relays may retain stale states after disconnection. USB boot issues were observed on the original setup; cause unresolved.
+- ATEM reconnect after a network cable pull and config loading on reboot were verified on the original six-camera installation with v1.0.1 code. USB hotplug recovery and power-loss recovery still need hardware validation. Relays may retain stale states after disconnection. USB boot issues were observed on the original setup; cause unresolved.
 - Installer and service are new and not hardware-tested. Do not run on an existing production installation.
-- License: original package metadata declares ISC, but copyright holder and license grant need owner confirmation before public distribution. No new license grant is made by this package.
+- License: MIT. See [LICENSE](LICENSE).
