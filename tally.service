@@ -1,0 +1,14 @@
+[Unit]
+Description=ATEM USB Tally
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=tallyrelay
+Group=tallyrelay
+WorkingDirectory=/opt/atem-usb-tally
+ExecStart=/usr/bin/node /opt/atem-usb-tally/tally.js
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

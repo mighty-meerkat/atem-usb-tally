@@ -1,0 +1,45 @@
+{
+  "atemIP": "192.168.1.100",
+  "cameras": {
+    "1": {
+      "path": "/dev/relay_board_1",
+      "prog": 1,
+      "prev": 2
+    },
+    "2": {
+      "path": "/dev/relay_board_1",
+      "prog": 3,
+      "prev": 4
+    },
+    "3": {
+      "path": "/dev/relay_board_1",
+      "prog": 5,
+      "prev": 6
+    },
+    "4": {
+      "path": "/dev/relay_board_1",
+      "prog": 7,
+      "prev": 8
+    },
+    "5": {
+      "path": "/dev/relay_board_2",
+      "prog": 1,
+      "prev": 2
+    },
+    "6": {
+      "path": "/dev/relay_board_2",
+      "prog": 3,
+      "prev": 4
+    },
+    "7": {
+      "path": "/dev/relay_board_2",
+      "prog": 5,
+      "prev": 6
+    },
+    "8": {
+      "path": "/dev/relay_board_2",
+      "prog": 7,
+      "prev": 8
+    }
+  }
+}

@@ -1,0 +1,2 @@
+SUBSYSTEM=="hidraw", KERNELS=="1-1.2", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="05df", MODE="0660", GROUP="tallyrelay", SYMLINK+="relay_board_1"
+SUBSYSTEM=="hidraw", KERNELS=="1-1.1", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="05df", MODE="0660", GROUP="tallyrelay", SYMLINK+="relay_board_2"
