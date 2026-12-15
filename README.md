@@ -1,6 +1,13 @@
 # ATEM USB Tally
 
-Version 1.0.1 — fixes an ATEM reconnect loop and adds the MIT license. See [CHANGELOG.md](CHANGELOG.md). Direct ATEM M/E 1 program and preview control of two eight-channel USB HID relay boards (VID 16c0, PID 05df). No TallyArbiter required.
+Version 1.1.0. Program and Preview tally for Blackmagic ATEM switchers on two eight-channel USB HID relay boards (VID 16c0, PID 05df). No TallyArbiter required. See [CHANGELOG.md](CHANGELOG.md).
+
+## Features
+- Full tally using the ATEM's own multiviewer rules: transitions (mix, dip, wipe, DVE, stinger), upstream and downstream keyers, SuperSource, and M/E 2 used as a source on M/E 1.
+- Independent Program (red) and Preview (green) relays per camera, with an optional "Program overrides Preview" setting.
+- Web UI on port 3000: switcher IP, tally options, live status, relay board status, live log and log download.
+- Compact logging (one line per change listing only relays that changed), with an optional per-write mode for troubleshooting.
+- Relay boards that are unplugged and reconnected get the current tally state back automatically.
 
 ## Requirements
 - Raspberry Pi running Linux with systemd, Ethernet, Node.js 18 or newer and npm. Original prototype used Node 18.20.8; use a supported Node release for new deployments and test compatibility.
@@ -26,13 +33,31 @@ Version 1.0.1 — fixes an ATEM reconnect loop and adds the MIT license. See [CH
 
 Use COM and NO for compatible dry-contact tally inputs; leave NC unused. Verify the receiving device manual before wiring. For Panasonic AK-HCU250P red tally, the supplied manual excerpt identified pins 11 (H) and 12 (C); green tally pinout has not been verified. Do not apply external voltage for dry-contact operation.
 
+## Web UI options
+- **Program overrides Preview** (default on): a camera on Program keeps its green tally off. Turn off to mirror the ATEM multiviewer exactly, where a camera can be red and green at once (mid-transition, or keyed on air).
+- **Web log size** (200 / 500 / 1000 / 2000 lines, default 500): lines kept in the browser view. Not saved across restarts.
+- **Log every relay write** (default off): logs each of the 16 relay writes per change instead of one summary line.
+
+Options are saved in `config.json`.
+
+## Logs
+The app logs to the systemd journal. **Download log** in the web UI returns the full journal history for the `tally` service as a text file; the service user needs journal access (the installer adds it to the `systemd-journal` group).
+
+Raspberry Pi OS keeps the journal in RAM by default (`Storage=volatile`), so history is lost at every reboot. To keep it on disk, capped at 200 MB:
+
+```bash
+sudo mkdir -p /etc/systemd/journald.conf.d
+printf "[Journal]\nStorage=persistent\nSystemMaxUse=200M\n" | sudo tee /etc/systemd/journald.conf.d/90-tally-persistent.conf
+sudo systemctl restart systemd-journald
+```
+
 ## Service management
 `sudo systemctl status tally`, `sudo systemctl restart tally`, `journalctl -u tally -f`.
 
 ## Limitations and testing
 - Original core relay writes and ATEM event handling are preserved. Packaging changes: portable configuration path, example IP, and configuration loading after WebSocket initialization (an earlier load order crashed at startup whenever config.json existed). v1.0.1 removes a manual reconnect that conflicted with atem-connection's built-in reconnection.
-- Only M/E 1 selected program/preview sources are monitored; not full composited tally.
+- Tally follows M/E 1 (program output). M/E 2 counts only when it is used as a source on M/E 1.
 - Web interface has no authentication or TLS. Do not expose it to the internet or untrusted networks.
-- ATEM reconnect after a network cable pull and config loading on reboot were verified on the original six-camera installation with v1.0.1 code. USB hotplug recovery and power-loss recovery still need hardware validation. Relays may retain stale states after disconnection. USB boot issues were observed on the original setup; cause unresolved.
+- ATEM reconnect after a network cable pull and config loading on reboot were verified on the original six-camera installation. USB hotplug re-sync was added in v1.1.0 and power-loss recovery still needs hardware validation. Relays may retain stale states after disconnection. USB boot issues were observed on the original setup; cause unresolved.
 - Installer and service are new and not hardware-tested. Do not run on an existing production installation.
 - License: MIT. See [LICENSE](LICENSE).

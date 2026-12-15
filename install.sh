@@ -8,6 +8,8 @@ command -v npm >/dev/null
 [[ -x /usr/bin/node ]] || { echo 'Install Node.js at /usr/bin/node first'; exit 1; }
 getent group tallyrelay >/dev/null || groupadd --system tallyrelay
 id tallyrelay >/dev/null 2>&1 || useradd --system --gid tallyrelay --no-create-home --shell /usr/sbin/nologin tallyrelay
+# Lets the web UI's Download log button read the service's journal
+usermod -aG systemd-journal tallyrelay
 install -d -o tallyrelay -g tallyrelay /opt/atem-usb-tally
 install -o tallyrelay -g tallyrelay -m 644 tally.js package.json package-lock.json /opt/atem-usb-tally/
 cd /opt/atem-usb-tally
