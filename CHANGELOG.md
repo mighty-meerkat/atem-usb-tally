@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.1.1 — 2026-12-16
+
+### Added
+- **One-line install** for a new Raspberry Pi:
+  `curl -fsSL https://raw.githubusercontent.com/mighty-meerkat/atem-usb-tally/main/install.sh | sudo bash`
+  Installs Node.js if needed, downloads the newest release, sets up the service and relay board rules, keeps logs across reboots and lists the USB ports the relay boards are on.
+- **One-line update** (`update.sh`) for any existing installation, including installs made before the installer existed:
+  `curl -fsSL https://raw.githubusercontent.com/mighty-meerkat/atem-usb-tally/main/update.sh | sudo bash`
+  Installs the newest tagged release, backs up the current version (last 5 kept), reinstalls libraries only when they changed, and automatically restores the previous version if the new one does not start cleanly. `--check`, `vX.Y.Z` and `--force` options.
+
+### Changed
+- README: installation, updating, relay board ports, and the USB backfeed cause of the boot failures.
+
+### Unchanged
+- `tally.js` is identical to v1.1.0.
+
 ## v1.1.0 — 2026-12-15
 
 ### Added

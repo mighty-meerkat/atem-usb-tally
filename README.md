@@ -1,6 +1,6 @@
 # ATEM USB Tally
 
-Version 1.1.0. Program and Preview tally for Blackmagic ATEM switchers on two eight-channel USB HID relay boards (VID 16c0, PID 05df). No TallyArbiter required. See [CHANGELOG.md](CHANGELOG.md).
+Version 1.1.1. Program and Preview tally for Blackmagic ATEM switchers on two eight-channel USB HID relay boards (VID 16c0, PID 05df). No TallyArbiter required. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 - Full tally using the ATEM's own multiviewer rules: transitions (mix, dip, wipe, DVE, stinger), upstream and downstream keyers, SuperSource, and M/E 2 used as a source on M/E 1.
@@ -14,10 +14,37 @@ Version 1.1.0. Program and Preview tally for Blackmagic ATEM switchers on two ei
 - Two compatible externally powered USB HID relay boards. Verify physical USB paths before installation.
 
 ## Installation (new installations only)
-1. Extract or clone this repository.
-2. Check physical paths with `udevadm info --attribute-walk --name=/dev/hidraw0` (repeat for each board). Edit `99-relays.rules` to match the actual ports. Defaults are 1-1.2 and 1-1.1. Keep each board on its assigned port.
-3. Run `sudo bash install.sh`. This installs dependencies, restricted relay permissions and a systemd service. It refuses to overwrite an existing tally service or installation directory.
-4. Open `http://<Pi-IP>:3000` on a trusted local network and save the switcher IP. Default example IP is 192.168.1.100. The configuration is saved beside tally.js. For custom mappings, edit config.json while stopped, using config.example.json as a reference.
+On a Raspberry Pi with Raspberry Pi OS and internet access, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mighty-meerkat/atem-usb-tally/main/install.sh | sudo bash
+```
+
+This installs Node.js if needed, downloads the newest release, installs it to `/opt/atem-usb-tally` with its own service user, sets up the relay board rules and the `tally` service, keeps logs across reboots, and lists the USB ports the relay boards are plugged into. It refuses to run on a Pi that already has the tally service.
+
+Then open `http://<Pi-IP>:3000` and save the switcher IP.
+
+**Relay board ports.** Board 1 (cameras 1–4) must be on USB port `1-1.2` and board 2 (cameras 5–8) on `1-1.1`. The installer shows where each board was found. If yours differ, edit `/etc/udev/rules.d/99-atem-usb-tally.rules`, then run `sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=hidraw`. Keep each board on its assigned port.
+
+**Relay boards with their own power supply** can feed 5 V back into the Pi through USB and stop it from booting. Use a USB power blocker (passes data, cuts 5 V) on each board's USB plug. See Limitations and testing.
+
+To install from a downloaded copy instead, run `sudo bash install.sh` in the repository folder. To install a specific release: `curl -fsSL .../install.sh | sudo bash -s -- v1.1.0`.
+
+For custom camera mappings, stop the service and edit `config.json` beside `tally.js`, using `config.example.json` as a reference.
+
+## Updating
+```bash
+curl -fsSL https://raw.githubusercontent.com/mighty-meerkat/atem-usb-tally/main/update.sh | sudo bash
+```
+
+The updater finds the installation from the `tally` service, downloads the newest tagged release, backs up the current version to `backups/` beside `tally.js` (the last 5 are kept), installs the new version and restarts the service. If the new version does not start cleanly, it restores the previous version automatically. `config.json`, the service file and the relay board rules are not changed. Libraries are reinstalled only when they changed.
+
+Options (add after `sudo bash -s --`):
+- `--check`: show the installed and newest versions without changing anything
+- `vX.Y.Z`: install a specific release, including going back to an older one
+- `--force`: reinstall the same version
+
+Only tagged releases are installed, never untested work on `main`.
 
 ## Relay mapping
 | Camera | Board | Program | Preview |
@@ -58,6 +85,6 @@ sudo systemctl restart systemd-journald
 - Original core relay writes and ATEM event handling are preserved. Packaging changes: portable configuration path, example IP, and configuration loading after WebSocket initialization (an earlier load order crashed at startup whenever config.json existed). v1.0.1 removes a manual reconnect that conflicted with atem-connection's built-in reconnection.
 - Tally follows M/E 1 (program output). M/E 2 counts only when it is used as a source on M/E 1.
 - Web interface has no authentication or TLS. Do not expose it to the internet or untrusted networks.
-- ATEM reconnect after a network cable pull and config loading on reboot were verified on the original six-camera installation. USB hotplug re-sync was added in v1.1.0 and power-loss recovery still needs hardware validation. Relays may retain stale states after disconnection. USB boot issues were observed on the original setup; cause unresolved.
-- Installer and service are new and not hardware-tested. Do not run on an existing production installation.
+- ATEM reconnect after a network cable pull and config loading on reboot were verified on the original six-camera installation. USB hotplug re-sync was added in v1.1.0 and power-loss recovery still needs hardware validation. Relays may retain stale states after disconnection. Boot failures on the original setup were traced to the externally powered relay boards feeding 5 V back into the Pi over USB; the USB power blocker fix is pending verification.
+- `install.sh` and `update.sh` were tested against a simulated Raspberry Pi (fresh install, updates, automatic rollback, library changes) but not yet on a fresh Pi. The installer refuses to run on an existing installation; use `update.sh` there.
 - License: MIT. See [LICENSE](LICENSE).
